@@ -47,4 +47,5 @@ Internal navigation is handled client-side for smooth transitions, while preserv
 ## Deployment notes
 
 - Vite `base` is set to `/` for root-domain hosting.
-- Ensure your hosting platform serves `index.html` for app routes (for example, `/portfolio`) so deep links work after refresh.
+- GitHub Pages deployment is automated by `.github/workflows/deploy-pages.yml` and publishes the built `dist/` output.
+- The workflow also generates `dist/404.html` from `index.html` so direct refresh/deep links like `/portfolio` keep working on Pages.
