@@ -556,6 +556,7 @@ function App() {
   const [isCertificateAutoScroll, setIsCertificateAutoScroll] = useState(true)
   const [isLightMode, setIsLightMode] = useState(false)
   const [isResumePulseActive, setIsResumePulseActive] = useState(false)
+  const [isPageVisible, setIsPageVisible] = useState(() => !document.hidden)
   const [projectImageSrcByKey, setProjectImageSrcByKey] = useState({})
   const [certificateImageSrcByFile, setCertificateImageSrcByFile] = useState({})
   const [isLowPerformanceMode, setIsLowPerformanceMode] = useState(false)
@@ -723,6 +724,15 @@ function App() {
   )
 
   useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsPageVisible(!document.hidden)
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }, [])
+
+  useEffect(() => {
     if (!isPortfolioPage || activeDashboardSection !== 'projects') {
       return
     }
@@ -763,7 +773,13 @@ function App() {
   ])
 
   useEffect(() => {
-    if (!isPortfolioPage || activeDashboardSection !== 'projects' || !isProjectAutoScrollActive || projects.length < 2) {
+    if (
+      !isPortfolioPage ||
+      !isPageVisible ||
+      activeDashboardSection !== 'projects' ||
+      !isProjectAutoScrollActive ||
+      projects.length < 2
+    ) {
       return undefined
     }
 
@@ -772,7 +788,7 @@ function App() {
     }, 5200)
 
     return () => window.clearInterval(interval)
-  }, [isPortfolioPage, activeDashboardSection, isProjectAutoScrollActive])
+  }, [isPortfolioPage, isPageVisible, activeDashboardSection, isProjectAutoScrollActive])
 
   const navigateTo = (event, nextRoute) => {
     if (
@@ -836,6 +852,7 @@ function App() {
   useEffect(() => {
     if (
       !isPortfolioPage ||
+      !isPageVisible ||
       activeDashboardSection !== 'certifications' ||
       !isCertificateAutoScrollActive ||
       certificateSlideCount < 2
@@ -848,7 +865,7 @@ function App() {
     }, 5200)
 
     return () => window.clearInterval(interval)
-  }, [isPortfolioPage, activeDashboardSection, isCertificateAutoScrollActive, certificateSlideCount])
+  }, [isPortfolioPage, isPageVisible, activeDashboardSection, isCertificateAutoScrollActive, certificateSlideCount])
 
   const handleCertificateDirection = (direction) => {
     if (certificateSlideCount < 2) {
