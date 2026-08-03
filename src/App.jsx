@@ -73,9 +73,9 @@ const projects = [
     id: 'aws',
     title: ' AWS Environment: Cloud-Based Application Deployment & Management',
     summary:
-      'Used AWS Amplify to host websites and manage backend resources, enabling rapid deployment and scaling of web applications.',
+      'Used GitHub Pages and GitHub Actions to host websites and automate deployment, enabling reliable publishing and scaling of web applications.',
     details: [
-      'Configured CI/CD pipelines for seamless application deployment to AWS Amplify.',
+      'Configured CI/CD pipelines for seamless application deployment to GitHub Pages.',
     ],
     images: [],
     tags: ['AWS', 'S3', 'Route53', 'Lambda Functions','Bedrock'],
@@ -548,6 +548,7 @@ function ParticleField({ theme, isLowPerformanceMode }) {
 function App() {
   const [path, setPath] = useState(pathToRoute(window.location.pathname))
   const [activeImage, setActiveImage] = useState(null)
+  const [activeDashboardSection, setActiveDashboardSection] = useState('skills')
   const [activeSkillId, setActiveSkillId] = useState(skillBoards[0].id)
   const [activeProjectIndex, setActiveProjectIndex] = useState(0)
   const [activeCertificateSlide, setActiveCertificateSlide] = useState(0)
@@ -722,7 +723,7 @@ function App() {
   )
 
   useEffect(() => {
-    if (!isPortfolioPage) {
+    if (!isPortfolioPage || activeDashboardSection !== 'projects') {
       return
     }
 
@@ -736,10 +737,10 @@ function App() {
         console.error(`Failed to load project image: ${imageKey}`, error)
       })
     })
-  }, [activeProjectIndex, ensureProjectImageLoaded, isPortfolioPage])
+  }, [activeDashboardSection, activeProjectIndex, ensureProjectImageLoaded, isPortfolioPage])
 
   useEffect(() => {
-    if (!isPortfolioPage || certificateSlideCount < 1) {
+    if (!isPortfolioPage || activeDashboardSection !== 'certifications' || certificateSlideCount < 1) {
       return
     }
 
@@ -753,6 +754,7 @@ function App() {
       })
     })
   }, [
+    activeDashboardSection,
     activeCertificateSlide,
     certificateSlideCount,
     certificateSlides,
@@ -761,7 +763,7 @@ function App() {
   ])
 
   useEffect(() => {
-    if (!isPortfolioPage || !isProjectAutoScrollActive || projects.length < 2) {
+    if (!isPortfolioPage || activeDashboardSection !== 'projects' || !isProjectAutoScrollActive || projects.length < 2) {
       return undefined
     }
 
@@ -770,7 +772,7 @@ function App() {
     }, 5200)
 
     return () => window.clearInterval(interval)
-  }, [isPortfolioPage, isProjectAutoScrollActive])
+  }, [isPortfolioPage, activeDashboardSection, isProjectAutoScrollActive])
 
   const navigateTo = (event, nextRoute) => {
     if (
@@ -832,7 +834,12 @@ function App() {
   }
 
   useEffect(() => {
-    if (!isPortfolioPage || !isCertificateAutoScrollActive || certificateSlideCount < 2) {
+    if (
+      !isPortfolioPage ||
+      activeDashboardSection !== 'certifications' ||
+      !isCertificateAutoScrollActive ||
+      certificateSlideCount < 2
+    ) {
       return undefined
     }
 
@@ -841,7 +848,7 @@ function App() {
     }, 5200)
 
     return () => window.clearInterval(interval)
-  }, [isPortfolioPage, isCertificateAutoScrollActive, certificateSlideCount])
+  }, [isPortfolioPage, activeDashboardSection, isCertificateAutoScrollActive, certificateSlideCount])
 
   const handleCertificateDirection = (direction) => {
     if (certificateSlideCount < 2) {
@@ -1001,242 +1008,276 @@ function App() {
               </div>
             </section>
 
-            <section className="skills-section" id="skills">
-              <h2>Skill Boards</h2>
-              <div className="skill-board-grid">
-                {skillBoards.map((skill) => (
-                  <button
-                    type="button"
-                    key={skill.id}
-                    className={`skill-board ${activeSkillId === skill.id ? 'active' : ''}`}
-                    onClick={() => setActiveSkillId(skill.id)}
-                  >
-                    {skill.name}
-                  </button>
-                ))}
-              </div>
+            <section className="dashboard-section" id="dashboard">
+              <h2>Dashboard</h2>
 
-              <div className="skill-content-panel" key={activeSkill.id}>
-                <h3>{activeSkill.name}</h3>
-                <p>{activeSkill.content}</p>
-              </div>
-            </section>
-
-            <section className="projects-section" id="projects">
-              <div className="projects-header-row">
-                <h2>Projects</h2>
-                {projects.length > 1 && (
-                  <p className={`projects-next-hint ${isProjectAutoScrollActive ? '' : 'paused'}`} aria-live="polite">
-                    Next → {projects[(activeProjectIndex + 1) % projects.length].title} ..
-                  </p>
-                )}
-              </div>
-
-              <div className="projects-carousel">
+              <div className="dashboard-subsection-nav" role="tablist" aria-label="Dashboard subsections">
                 <button
                   type="button"
-                  className="projects-nav projects-nav-left"
-                  onClick={() => handleProjectDirection('prev')}
-                  aria-label="Previous project"
+                  role="tab"
+                  aria-selected={activeDashboardSection === 'skills'}
+                  className={`dashboard-subsection-btn ${activeDashboardSection === 'skills' ? 'active' : ''}`}
+                  onClick={() => setActiveDashboardSection('skills')}
                 >
-                  ←
+                  Skills
                 </button>
-                <div className="projects-viewport">
-                  <div
-                    className="projects-track"
-                    style={{ transform: `translateX(-${activeProjectIndex * 100}%)` }}
-                  >
-                    {projects.map((project) => (
-                      <article
-                        className="project-card"
-                        key={project.id}
-                        onClick={() => setIsProjectAutoScroll(false)}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeDashboardSection === 'projects'}
+                  className={`dashboard-subsection-btn ${activeDashboardSection === 'projects' ? 'active' : ''}`}
+                  onClick={() => setActiveDashboardSection('projects')}
+                >
+                  Projects
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeDashboardSection === 'certifications'}
+                  className={`dashboard-subsection-btn ${activeDashboardSection === 'certifications' ? 'active' : ''}`}
+                  onClick={() => setActiveDashboardSection('certifications')}
+                >
+                  <span className="certification-path-label">Certification Path</span>
+                </button>
+              </div>
+
+              {activeDashboardSection === 'skills' ? (
+                <>
+                  <div className="skill-board-grid">
+                    {skillBoards.map((skill) => (
+                      <button
+                        type="button"
+                        key={skill.id}
+                        className={`skill-board ${activeSkillId === skill.id ? 'active' : ''}`}
+                        onClick={() => setActiveSkillId(skill.id)}
                       >
-                        <h3>{project.title}</h3>
-                        <p className="project-summary">{project.summary}</p>
-
-                        {project.images.length > 0 && (
-                          <div className="project-gallery" aria-label={`${project.title} images`}>
-                            {project.images.map((imageKey, index) => {
-                              const imagePath = projectImageSrcByKey[imageKey] ?? null
-                              return (
-                              <figure className="project-image-slot" key={`${project.id}-${index}-${imageKey}`}>
-                                <button
-                                  type="button"
-                                  className="project-image-trigger"
-                                  onClick={async () => {
-                                    const sourcePath = imagePath ?? (await ensureProjectImageLoaded(imageKey))
-                                    if (!sourcePath) {
-                                      return
-                                    }
-                                    setActiveImage({
-                                      kind: 'project',
-                                      projectId: project.id,
-                                      imageIndex: index,
-                                      src: sourcePath,
-                                      alt: `${project.title} screenshot ${index + 1}`,
-                                    })
-                                  }}
-                                  aria-label={`Open full preview for ${project.title} screenshot ${index + 1}`}
-                                >
-                                  {imagePath ? (
-                                    <img
-                                      src={imagePath}
-                                      alt={`${project.title} screenshot ${index + 1}`}
-                                      loading="lazy"
-                                      decoding="async"
-                                    />
-                                  ) : (
-                                    <span className="project-image-placeholder" aria-hidden="true">
-                                      Loading...
-                                    </span>
-                                  )}
-                                </button>
-                              </figure>
-                              )
-                            })}
-                          </div>
-                        )}
-
-                        <div className="project-details">
-                          {project.details.map((detail) => (
-                            <p key={detail}>{detail}</p>
-                          ))}
-                        </div>
-
-                        <div className="project-tags">
-                          {project.tags.map((tag) => (
-                            <span key={tag}>{tag}</span>
-                          ))}
-                        </div>
-                      </article>
+                        {skill.name}
+                      </button>
                     ))}
                   </div>
-                </div>
-                <button
-                  type="button"
-                  className="projects-nav projects-nav-right"
-                  onClick={() => handleProjectDirection('next')}
-                  aria-label="Next project"
-                >
-                  →
-                </button>
-              </div>
-            </section>
 
-            <section className="certificates-section" id="certificates">
-              <h2>Certificates</h2>
-
-              {certificates.length === 0 ? (
-                <p className="certificates-empty">
-                  Add certificate cards in `certificates` (title, issuer, date, public credential URL, and image).
-                </p>
-              ) : (
-                <div className="certificates-carousel">
-                  <button
-                    type="button"
-                    className="certificates-nav certificates-nav-left"
-                    onClick={() => handleCertificateDirection('prev')}
-                    aria-label="Previous certificate slide"
-                    disabled={certificateSlideCount < 2}
-                  >
-                    ←
-                  </button>
-                  <div className="certificates-viewport">
-                    <div
-                      className="certificates-track"
-                      style={{ transform: `translateX(-${activeCertificateSlide * 100}%)` }}
-                    >
-                      {certificateSlides.map((slide, slideIndex) => (
-                        <div className="certificate-slide" key={`certificate-slide-${slideIndex}`}>
-                          {slide.map((certificate) => {
-                            const imageSrc = certificateImageSrcByFile[certificate.imageFile] ?? null
-                            const hasImageAsset = Boolean(certificateImageModuleByName[certificate.imageFile])
-                            return (
-                              <article
-                                className="certificate-card"
-                                key={certificate.id}
-                                onClick={() => setIsCertificateAutoScroll(false)}
-                              >
-                                {hasImageAsset ? (
-                                  <button
-                                    type="button"
-                                    className="certificate-image-trigger"
-                                    onClick={async () => {
-                                      const sourcePath =
-                                        imageSrc ?? (await ensureCertificateImageLoaded(certificate.imageFile))
-                                      if (!sourcePath) {
-                                        return
-                                      }
-                                      setActiveImage({
-                                        kind: 'certificate',
-                                        certificateId: certificate.id,
-                                        src: sourcePath,
-                                        alt: `${certificate.title} certificate`,
-                                      })
-                                    }}
-                                    aria-label={`Open full preview for ${certificate.title}`}
-                                  >
-                                    {imageSrc ? (
-                                      <img
-                                        src={imageSrc}
-                                        alt={`${certificate.title} certificate`}
-                                        className="certificate-image"
-                                        loading="lazy"
-                                        decoding="async"
-                                      />
-                                    ) : (
-                                      <span className="certificate-image-placeholder" aria-hidden="true">
-                                        Loading...
-                                      </span>
-                                    )}
-                                  </button>
-                                ) : (
-                                  <div className="certificate-image-placeholder" aria-hidden="true">
-                                    Add image
-                                  </div>
-                                )}
-
-                                <h3>{certificate.title}</h3>
-                                <p className="certificate-meta">{certificate.issuer}</p>
-                                <p className="certificate-meta">{certificate.issueDate}</p>
-                                {certificate.credentialId && (
-                                  <div className="certificate-id-row">
-                                    <span className="certificate-id">Credential ID:</span>
-                                    <span className="certificate-id-value">{certificate.credentialId}</span>
-                                  </div>
-                                )}
-                                <a
-                                  className="certificate-link"
-                                  href={certificate.credentialUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  View Credential
-                                </a>
-                              </article>
-                            )
-                          })}
-                        </div>
-                      ))}
-                    </div>
+                  <div className="skill-content-panel" key={activeSkill.id}>
+                    <h3>{activeSkill.name}</h3>
+                    <p>{activeSkill.content}</p>
                   </div>
-                  <button
-                    type="button"
-                    className="certificates-nav certificates-nav-right"
-                    onClick={() => handleCertificateDirection('next')}
-                    aria-label="Next certificate slide"
-                    disabled={certificateSlideCount < 2}
-                  >
-                    →
-                  </button>
+                </>
+              ) : activeDashboardSection === 'projects' ? (
+                <div className="projects-section" id="projects">
+                  <div className="projects-header-row">
+                    <h2>Projects</h2>
+                    {projects.length > 1 && (
+                      <p className={`projects-next-hint ${isProjectAutoScrollActive ? '' : 'paused'}`} aria-live="polite">
+                        Next → {projects[(activeProjectIndex + 1) % projects.length].title} ..
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="projects-carousel">
+                    <button
+                      type="button"
+                      className="projects-nav projects-nav-left"
+                      onClick={() => handleProjectDirection('prev')}
+                      aria-label="Previous project"
+                    >
+                      ←
+                    </button>
+                    <div className="projects-viewport">
+                      <div
+                        className="projects-track"
+                        style={{ transform: `translateX(-${activeProjectIndex * 100}%)` }}
+                      >
+                        {projects.map((project) => (
+                          <article
+                            className="project-card"
+                            key={project.id}
+                            onClick={() => setIsProjectAutoScroll(false)}
+                          >
+                            <h3>{project.title}</h3>
+                            <p className="project-summary">{project.summary}</p>
+
+                            {project.images.length > 0 && (
+                              <div className="project-gallery" aria-label={`${project.title} images`}>
+                                {project.images.map((imageKey, index) => {
+                                  const imagePath = projectImageSrcByKey[imageKey] ?? null
+                                  return (
+                                  <figure className="project-image-slot" key={`${project.id}-${index}-${imageKey}`}>
+                                    <button
+                                      type="button"
+                                      className="project-image-trigger"
+                                      onClick={async () => {
+                                        const sourcePath = imagePath ?? (await ensureProjectImageLoaded(imageKey))
+                                        if (!sourcePath) {
+                                          return
+                                        }
+                                        setActiveImage({
+                                          kind: 'project',
+                                          projectId: project.id,
+                                          imageIndex: index,
+                                          src: sourcePath,
+                                          alt: `${project.title} screenshot ${index + 1}`,
+                                        })
+                                      }}
+                                      aria-label={`Open full preview for ${project.title} screenshot ${index + 1}`}
+                                    >
+                                      {imagePath ? (
+                                        <img
+                                          src={imagePath}
+                                          alt={`${project.title} screenshot ${index + 1}`}
+                                          loading="lazy"
+                                          decoding="async"
+                                        />
+                                      ) : (
+                                        <span className="project-image-placeholder" aria-hidden="true">
+                                          Loading...
+                                        </span>
+                                      )}
+                                    </button>
+                                  </figure>
+                                  )
+                                })}
+                              </div>
+                            )}
+
+                            <div className="project-details">
+                              {project.details.map((detail) => (
+                                <p key={detail}>{detail}</p>
+                              ))}
+                            </div>
+
+                            <div className="project-tags">
+                              {project.tags.map((tag) => (
+                                <span key={tag}>{tag}</span>
+                              ))}
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="projects-nav projects-nav-right"
+                      onClick={() => handleProjectDirection('next')}
+                      aria-label="Next project"
+                    >
+                      →
+                    </button>
+                  </div>
                 </div>
+              ) : (
+                <>
+                  {certificates.length === 0 ? (
+                    <p className="certificates-empty">
+                      Add certificate cards in `certificates` (title, issuer, date, public credential URL, and image).
+                    </p>
+                  ) : (
+                    <div className="certificates-carousel">
+                      <button
+                        type="button"
+                        className="certificates-nav certificates-nav-left"
+                        onClick={() => handleCertificateDirection('prev')}
+                        aria-label="Previous certificate slide"
+                        disabled={certificateSlideCount < 2}
+                      >
+                        ←
+                      </button>
+                      <div className="certificates-viewport">
+                        <div
+                          className="certificates-track"
+                          style={{ transform: `translateX(-${activeCertificateSlide * 100}%)` }}
+                        >
+                          {certificateSlides.map((slide, slideIndex) => (
+                            <div className="certificate-slide" key={`certificate-slide-${slideIndex}`}>
+                              {slide.map((certificate) => {
+                                const imageSrc = certificateImageSrcByFile[certificate.imageFile] ?? null
+                                const hasImageAsset = Boolean(certificateImageModuleByName[certificate.imageFile])
+                                return (
+                                  <article
+                                    className="certificate-card"
+                                    key={certificate.id}
+                                    onClick={() => setIsCertificateAutoScroll(false)}
+                                  >
+                                    {hasImageAsset ? (
+                                      <button
+                                        type="button"
+                                        className="certificate-image-trigger"
+                                        onClick={async () => {
+                                          const sourcePath =
+                                            imageSrc ?? (await ensureCertificateImageLoaded(certificate.imageFile))
+                                          if (!sourcePath) {
+                                            return
+                                          }
+                                          setActiveImage({
+                                            kind: 'certificate',
+                                            certificateId: certificate.id,
+                                            src: sourcePath,
+                                            alt: `${certificate.title} certificate`,
+                                          })
+                                        }}
+                                        aria-label={`Open full preview for ${certificate.title}`}
+                                      >
+                                        {imageSrc ? (
+                                          <img
+                                            src={imageSrc}
+                                            alt={`${certificate.title} certificate`}
+                                            className="certificate-image"
+                                            loading="lazy"
+                                            decoding="async"
+                                          />
+                                        ) : (
+                                          <span className="certificate-image-placeholder" aria-hidden="true">
+                                            Loading...
+                                          </span>
+                                        )}
+                                      </button>
+                                    ) : (
+                                      <div className="certificate-image-placeholder" aria-hidden="true">
+                                        Add image
+                                      </div>
+                                    )}
+
+                                    <h3>{certificate.title}</h3>
+                                    <p className="certificate-meta">{certificate.issuer}</p>
+                                    <p className="certificate-meta">{certificate.issueDate}</p>
+                                    {certificate.credentialId && (
+                                      <div className="certificate-id-row">
+                                        <span className="certificate-id">Credential ID:</span>
+                                        <span className="certificate-id-value">{certificate.credentialId}</span>
+                                      </div>
+                                    )}
+                                    <a
+                                      className="certificate-link"
+                                      href={certificate.credentialUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      View Credential
+                                    </a>
+                                  </article>
+                                )
+                              })}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="certificates-nav certificates-nav-right"
+                        onClick={() => handleCertificateDirection('next')}
+                        aria-label="Next certificate slide"
+                        disabled={certificateSlideCount < 2}
+                      >
+                        →
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </section>
+
           </main>
 
           <footer className="site-footer">
-            <p>Built by Apeksh for Amplify using React</p>
+            <p>Built by Apeksh for GitHub Pages using React</p>
           </footer>
 
           {activeImage && (

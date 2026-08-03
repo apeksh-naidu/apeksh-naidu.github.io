@@ -3,17 +3,25 @@
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
-  font-family: var(--font-tech, 'Space Grotesk', 'Inter', 'Segoe UI', Arial, sans-serif);
+  font-family: var(--font-body, 'Apercu Regular', 'Apercu', 'Segoe UI', Arial, sans-serif);
 }
 
 .home-shell *,
 .portfolio-shell * {
-  font-family: var(--font-tech, 'Space Grotesk', 'Inter', 'Segoe UI', Arial, sans-serif) !important;
+  font-family: var(--font-body, 'Apercu Regular', 'Apercu', 'Segoe UI', Arial, sans-serif) !important;
+  font-weight: 400;
 }
 
 .home-shell :is(h1, h2, h3, h4, h5, h6, .brand, .board-btn),
 .portfolio-shell :is(h1, h2, h3, h4, h5, h6, .brand, .board-btn) {
+  font-family: var(--font-heading, 'Apercu', 'Apercu Pro', 'Segoe UI', Arial, sans-serif) !important;
   font-weight: 700;
+}
+
+.certification-path-label {
+  font-family: var(--font-mono, 'Apercu Mono', Consolas, 'Liberation Mono', monospace) !important;
+  font-weight: 400;
+  letter-spacing: 0.03em;
 }
 
 .home-shell {
@@ -650,7 +658,7 @@ main {
   color: var(--text);
 }
 
-.skills-section,
+.dashboard-section,
 .projects-section {
   margin-top: 24px;
   background: var(--surface);
@@ -660,34 +668,67 @@ main {
   backdrop-filter: blur(10px);
 }
 
-.certificates-section {
-  margin-top: 24px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  padding: clamp(20px, 4vw, 34px);
-  backdrop-filter: blur(10px);
+.dashboard-section .projects-section {
+  margin-top: 18px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  backdrop-filter: none;
 }
 
 .hero-section,
-.skills-section,
-.projects-section,
-.certificates-section {
+.dashboard-section,
+.projects-section {
   content-visibility: auto;
   contain-intrinsic-size: 1px 700px;
 }
 
-.skills-section h2,
+.dashboard-section h2,
 .projects-section h2 {
   margin: 0;
   font-size: 1.46rem;
   color: var(--text);
 }
 
-.certificates-section h2 {
-  margin: 0;
-  font-size: 1.46rem;
+.dashboard-subsection-nav {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.dashboard-subsection-btn {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 14px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 160ms ease, color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.dashboard-subsection-btn:hover {
+  transform: translateY(-1px);
   color: var(--text);
+}
+
+.dashboard-subsection-btn.active {
+  border-color: rgba(255, 36, 56, 0.64);
+  background: rgba(255, 36, 56, 0.13);
+  color: var(--text);
+}
+
+.dashboard-subsection-btn:focus-visible {
+  outline: 2px solid rgba(255, 36, 56, 0.5);
+  outline-offset: 2px;
 }
 
 .skill-board-grid {
@@ -1289,9 +1330,8 @@ main {
   .home-board,
   .site-header,
   .hero-panel,
-  .skills-section,
+  .dashboard-section,
   .projects-section,
-  .certificates-section,
   .image-preview-overlay {
     backdrop-filter: none;
   }
@@ -1303,6 +1343,7 @@ main {
 
   .project-image-trigger:hover img,
   .skill-board:hover,
+  .dashboard-subsection-btn:hover,
   .projects-nav:hover,
   .certificates-nav:hover:not(:disabled) {
     transform: none;
