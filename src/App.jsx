@@ -69,17 +69,6 @@ const projects = [
     images: [],
     tags: ['Ansible', 'Python', 'OpenShift', 'GitHub','Azure VMs'],
   },
-  {
-    id: 'aws',
-    title: ' AWS Environment: Cloud-Based Application Deployment & Management',
-    summary:
-      'Used GitHub Pages and GitHub Actions to host websites and automate deployment, enabling reliable publishing and scaling of web applications.',
-    details: [
-      'Configured CI/CD pipelines for seamless application deployment to GitHub Pages.',
-    ],
-    images: [],
-    tags: ['AWS', 'S3', 'Route53', 'Lambda Functions','Bedrock'],
-  },
 ]
 
 const certificates = [
@@ -159,29 +148,6 @@ const certificates = [
 ]
 
 const appBaseUrl = new URL(import.meta.env.BASE_URL, window.location.origin)
-const appBasePath =
-  appBaseUrl.pathname.length > 1 && appBaseUrl.pathname.endsWith('/')
-    ? appBaseUrl.pathname.slice(0, -1)
-    : appBaseUrl.pathname
-
-const routeToPath = (route) => {
-  if (route === '/') {
-    return appBasePath || '/'
-  }
-
-  const normalizedRoute = route.startsWith('/') ? route : `/${route}`
-  return appBasePath === '/' ? normalizedRoute : `${appBasePath}${normalizedRoute}`
-}
-
-const pathToRoute = (pathname) => {
-  if (appBasePath !== '/' && pathname.startsWith(appBasePath)) {
-    const scopedPath = pathname.slice(appBasePath.length)
-    return scopedPath || '/'
-  }
-
-  return pathname || '/'
-}
-
 const resolveAssetPath = (assetPath) => {
   const normalizedAssetPath = assetPath.replace(/^\/+/, '')
   return new URL(normalizedAssetPath, appBaseUrl).toString()
@@ -258,17 +224,6 @@ const createStarField = (isLowPerformanceMode, cycleSeed = 0) =>
     delay: `${(Math.random() * 5.6).toFixed(2)}s`,
     duration: `${(4.6 + Math.random() * 4.4).toFixed(2)}s`,
   }))
-
-const themeBlue = {
-  dot: '#4da9ff',
-  dotGlow: 'rgba(77, 169, 255, 0.55)',
-  link: '#4da9ff',
-  hubCore: '#2f8dff',
-  hubGlow: 'rgba(47, 141, 255, 0.8)',
-  haloInner: 'rgba(79, 160, 255, 0.42)',
-  haloMid: 'rgba(120, 190, 255, 0.16)',
-  beam: '#4da9ff',
-}
 
 const themeRed = {
   dot: '#ff3b4d',
@@ -546,7 +501,6 @@ function ParticleField({ theme, isLowPerformanceMode }) {
 }
 
 function App() {
-  const [path, setPath] = useState(pathToRoute(window.location.pathname))
   const [activeImage, setActiveImage] = useState(null)
   const [activeDashboardSection, setActiveDashboardSection] = useState('skills')
   const [activeSkillId, setActiveSkillId] = useState(skillBoards[0].id)
@@ -563,8 +517,7 @@ function App() {
   const [activeContact, setActiveContact] = useState(null)
   const [copiedContact, setCopiedContact] = useState(null)
   const resumePulseTimeoutRef = useRef(null)
-  const normalizedPath = path.endsWith('/') ? path.slice(0, -1) : path
-  const isPortfolioPage = normalizedPath === '/portfolio'
+  const isPortfolioPage = true
   const isProjectAutoScrollActive = isProjectAutoScroll && !isLowPerformanceMode
   const isCertificateAutoScrollActive = isCertificateAutoScroll && !isLowPerformanceMode
   const certificateSlides = useMemo(() => {
@@ -708,12 +661,6 @@ function App() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [activeImage, handlePreviewStep])
 
-  useEffect(() => {
-    const handlePathChange = () => setPath(pathToRoute(window.location.pathname))
-    window.addEventListener('popstate', handlePathChange)
-    return () => window.removeEventListener('popstate', handlePathChange)
-  }, [])
-
   useEffect(
     () => () => {
       if (resumePulseTimeoutRef.current) {
@@ -790,40 +737,14 @@ function App() {
     return () => window.clearInterval(interval)
   }, [isPortfolioPage, isPageVisible, activeDashboardSection, isProjectAutoScrollActive])
 
-  const navigateTo = (event, nextRoute) => {
-    if (
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      (event.button !== undefined && event.button !== 0)
-    ) {
-      return
-    }
-
-    event.preventDefault()
-
-    const nextPath = routeToPath(nextRoute)
-
-    if (window.location.pathname === nextPath) {
-      return
-    }
-
-    window.history.pushState({}, '', nextPath)
-    setPath(nextRoute)
-    setActiveImage(null)
-  }
-
   const activeSkill = skillBoards.find((skill) => skill.id === activeSkillId) ?? skillBoards[0]
-  const particleTheme = isPortfolioPage
-    ? isLightMode
-      ? isResumePulseActive
-        ? themePurple
-        : themeBlack
-      : isResumePulseActive
-        ? themeGold
-        : themeRed
-    : themeBlue
+  const particleTheme = isLightMode
+    ? isResumePulseActive
+      ? themePurple
+      : themeBlack
+    : isResumePulseActive
+      ? themeGold
+      : themeRed
 
   const handleResumeClick = () => {
     setIsResumePulseActive(true)
@@ -884,58 +805,13 @@ function App() {
   }
 
   return (
-    <div className={isPortfolioPage ? `portfolio-shell${isLightMode ? ' light-mode' : ''}` : 'home-shell'}>
+    <div className={`portfolio-shell${isLightMode ? ' light-mode' : ''}`}>
       <ParticleField theme={particleTheme} isLowPerformanceMode={isLowPerformanceMode} />
 
-      {!isPortfolioPage ? (
-        <>
-          <header className="home-header">
-            <p className="brand">Apeksh Naidu</p>
-          </header>
-
-          <main className="home-main">
-            <section className="home-intro">
-              <h1>Hello</h1>
-              <p>
-                I'm a DevOps and AI Platform engineer focused on cloud-scale automation, secure delivery,
-                and platform intelligence.
-              </p>
-            </section>
-
-            <section className="home-boards" aria-label="Home navigation boards">
-              <article className="home-board home-board-portfolio">
-                <h2>Portfolio</h2>
-                <p>Explore projects, skills, and implementation stories.</p>
-                <a
-                  className="board-btn"
-                  href={routeToPath('/portfolio')}
-                  onClick={(event) => navigateTo(event, '/portfolio')}
-                >
-                  Go To Portfolio
-                </a>
-              </article>
-
-              <article className="home-board" id="about-me">
-                <h2>About Me</h2>
-                <p>
-                  I build reliable cloud platforms and agentic workflows that convert complex
-                  operations into measurable business outcomes.
-                </p>
-                <p>
-                  I work across DevOps, security automation, CI/CD, and infrastructure engineering
-                  with a strong focus on maintainable systems.
-                </p>
-              </article>
-            </section>
-          </main>
-        </>
-      ) : (
-        <>
+      <>
           <header className="site-header">
             <div className="site-header-start">
-              <a className="brand brand-home-link" href={routeToPath('/')} onClick={(event) => navigateTo(event, '/')}>
-                Home
-              </a>
+              <p className="brand">Apeksh Naidu</p>
               <button
                 type="button"
                 className="theme-toggle"
@@ -1331,14 +1207,7 @@ function App() {
               </div>
             </div>
           )}
-        </>
-      )}
-
-      {!isPortfolioPage && (
-        <footer className="home-footer">
-          <p>Click Portfolio to view detailed work.</p>
-        </footer>
-      )}
+      </>
     </div>
   )
 }
