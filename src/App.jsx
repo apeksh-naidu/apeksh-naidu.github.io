@@ -881,8 +881,7 @@ function App() {
                 <h1>Apeksh Naidu B G</h1>
                 <p className="title">DevOps and AI Platform Engineer</p>
                 <p className="summary">
-                  Automation Engineer specializing in DevOps, cloud infrastructure, and AI agents,
-                  building scalable platforms that accelerate operations and business value.
+                  I automate repeatable tasks, manage infrastructure, and facilitate AI integration. Cost optimization, smart cloud infra management, efficient AI usage are some of the key areas I focus on.
                 </p>
                 <a
                   className="resume-btn"
